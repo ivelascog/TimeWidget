@@ -77,7 +77,7 @@ export async function mount(page, opts = {}, { dates = false } = {}) {
         for (let t = 0; t <= 10; t++) {
           data.push({
             id,
-            t: dates ? new Date(2023, 0, t + 1) : t,
+            t: dates ? new Date(Date.UTC(2023, 0, t + 1)) : t,
             v,
             category,
           });

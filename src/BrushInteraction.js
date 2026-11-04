@@ -15,6 +15,7 @@ import {
   BrushModes,
   clampToDomain,
   compareSets,
+  coordinateInverter,
   darken,
   isInsideDomain, isInsideExtent,
   log,
@@ -47,6 +48,8 @@ function brushInteraction({
 }) {
   const hasSnapX = isValidSnapInterval(snapX, scaleX.domain());
   const hasSnapY = isValidSnapInterval(snapY, scaleY.domain());
+  const invertX = coordinateInverter(scaleX);
+  const invertY = coordinateInverter(scaleY);
 
   let me = {},
     brushSize,
@@ -116,10 +119,11 @@ function brushInteraction({
   function onTooltipChange([[x0, y0], [x1, y1]]) {
     y0 = +y0;
     y1 = +y1;
-    if (isNaN(+x0)) {
-      let timeParse = d3.timeParse(fmtX);
+    if (scaleX.domain()[0] instanceof Date) {
+      let timeParse = d3.utcParse(fmtX);
       x0 = timeParse(x0);
       x1 = timeParse(x1);
+      if (!x0 || !x1) return;
     } else {
       x0 = +x0;
       x1 = +x1;
@@ -257,7 +261,7 @@ function brushInteraction({
     // A scale/invert round trip can lose 1 ms at midnight. Restore the
     // exact snap coordinates before storing, displaying or querying them.
     return snapSelectionDomain(
-      selection.map(([x, y]) => [scaleX.invert(x), scaleY.invert(y)])
+      selection.map(([x, y]) => [invertX(x), invertY(y)])
     );
   }
 

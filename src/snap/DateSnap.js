@@ -1,31 +1,15 @@
-import {
-  addDays,
-  addHours,
-  addMinutes,
-  addMonths,
-  addSeconds,
-  addWeeks,
-  addYears,
-  closestTo,
-  differenceInDays,
-  differenceInHours,
-  differenceInMinutes,
-  differenceInMonths,
-  differenceInSeconds,
-  differenceInWeeks,
-  differenceInYears,
-  isValid,
-} from "date-fns";
+import { closestTo, isValid } from "date-fns";
+import { addUtc, differenceUtc } from "../UtcDate.js";
 
-const DATE_SNAP_UNITS = {
-  years: { add: addYears, difference: differenceInYears },
-  months: { add: addMonths, difference: differenceInMonths },
-  weeks: { add: addWeeks, difference: differenceInWeeks },
-  days: { add: addDays, difference: differenceInDays },
-  hours: { add: addHours, difference: differenceInHours },
-  minutes: { add: addMinutes, difference: differenceInMinutes },
-  seconds: { add: addSeconds, difference: differenceInSeconds },
-};
+const DATE_SNAP_UNITS = [
+  "years",
+  "months",
+  "weeks",
+  "days",
+  "hours",
+  "minutes",
+  "seconds",
+];
 
 function parseDateSnapDuration(duration) {
   if (!duration || typeof duration !== "object" || Array.isArray(duration)) {
@@ -36,11 +20,15 @@ function parseDateSnapDuration(duration) {
   if (entries.length !== 1) return null;
 
   const [unit, rawAmount] = entries[0];
-  const operations = DATE_SNAP_UNITS[unit];
+  const supported = DATE_SNAP_UNITS.includes(unit);
   const amount = Number(rawAmount);
-  if (!operations || !Number.isFinite(amount) || amount <= 0) return null;
+  if (!supported || !Number.isFinite(amount) || amount <= 0) return null;
 
-  return { add: operations.add, difference: operations.difference, amount };
+  return {
+    add: (date, count) => addUtc(date, { [unit]: count }),
+    difference: (date, origin) => differenceUtc(date, origin, unit),
+    amount,
+  };
 }
 
 function isDateDomain(domain) {

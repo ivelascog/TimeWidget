@@ -1,12 +1,23 @@
 import * as d3 from "d3";
-import { add as addDuration, sub as subDuration } from "date-fns";
+import { addUtc } from "./UtcDate.js";
 
 export function add(date, step) {
-  return typeof step === "number" ? new Date(+date + step) : addDuration(date, step);
+  return addUtc(date, step);
 }
 
 export function sub(date, step) {
-  return typeof step === "number" ? new Date(+date - step) : subDuration(date, step);
+  return addUtc(date, step, -1);
+}
+
+export function coordinateInverter(scale) {
+  if (!(scale.domain()[0] instanceof Date)) return (pixel) => scale.invert(pixel);
+  // Time scales truncate fractional milliseconds when constructing a Date.
+  // Round instead, so a pixel round trip cannot move midnight to yesterday.
+  const numericScale = d3.scaleLinear()
+    .domain(scale.domain().map(Number))
+    .range(scale.range())
+    .clamp(scale.clamp());
+  return (pixel) => new Date(Math.round(numericScale.invert(pixel)));
 }
 
 let DEBUG = false;

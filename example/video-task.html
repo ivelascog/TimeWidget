@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Practice task · TimeWidget</title>
+  <!-- Video page. Styles load from ./video-task.css; weather data loads from ./Weather.csv.
+       Serve the repository over HTTP so the browser can read the CSV.
+       Edit the placeholder text below to prepare a recording.
+       Reload the page to reset the demonstration. -->
+  <link rel="stylesheet" href="./video-task.css">
+</head>
+<body>
+  <main>
+    <h1 id="task-title">Practice task</h1>
+    <div id="task-prompt">
+      <p>Explore the weather stations between <strong>January and June 2025</strong>. Draw a TimeBox over a period and temperature range of your choice, then adjust it to practice using the controls.</p>
+      <p>Read the number of selected stations next to <strong>Group 1</strong> and enter it below. Leave your final selection on the chart when you submit your answer.</p>
+    </div>
+    <details class="reference-guide" data-reference-guide>
+      <summary>Reference guide (optional)</summary>
+      <div class="reference-guide-content">
+        <p>Use this guide at any time during the practice task. Each line represents one weather station.</p>
+        <h2>Create and edit TimeBoxes</h2>
+        <div class="reference-grid">
+          <article><h3>Create</h3><p>Click and drag on an empty area of the chart to create a TimeBox.</p></article>
+          <article><h3>Select</h3><p>Click a TimeBox to select it. Hold Shift while clicking to select several TimeBoxes.</p></article>
+          <article><h3>Move and resize</h3><p>Drag inside a selected TimeBox to move it. Drag an edge or corner to resize it.</p></article>
+          <article><h3>Coordinates and groups</h3><p>Use Coordinates to set exact dates and temperatures. Read the number next to the group name to count selected stations.</p></article>
+        </div>
+        <h2>Answering the practice task</h2>
+        <p>Leave your final selection on the chart. Enter the group count in the numeric answer field. For comparison questions, select a category or the option for equal numbers.</p>
+      </div>
+    </details>
+    <button id="start-task" type="button">Start task</button>
+    <p id="description" role="status"></p>
+    <section id="task-workspace" hidden>
+      <div id="time-widget"></div>
+      <form id="task-response-form">
+        <h2>Your task response</h2>
+        <label class="answer-field video-answer" for="task-answer-0">
+          <span><strong>How many stations are selected by Group 1? Your answer:</strong></span>
+          <input id="task-answer-0" name="answer" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter a number" autocomplete="off" required>
+        </label>
+        <button id="submit-answer" type="submit">Submit answer</button>
+        <section id="task-feedback" hidden>
+            <h2>Tell us about this task</h2>
+            <fieldset>
+                <legend>How easy was the task you performed?</legend>
+                <p class="scale-help">1 = Very difficult — 5 = Very easy</p>
+                <div class="rating-options">
+                    <label><input disabled type="radio" name="difficulty" value="1" required> <span><strong>1</strong> Very difficult</span></label>
+                    <label><input disabled type="radio" name="difficulty" value="2" required> <span><strong>2</strong> Difficult</span></label>
+                    <label><input disabled type="radio" name="difficulty" value="3" required> <span><strong>3</strong> Neither easy nor difficult</span></label>
+                    <label><input disabled type="radio" name="difficulty" value="4" required> <span><strong>4</strong> Easy</span></label>
+                    <label><input disabled type="radio" name="difficulty" value="5" required> <span><strong>5</strong> Very easy</span></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>How confident are you that your answer is correct?</legend>
+                <p class="scale-help">1 = Very unconfident — 5 = Very confident</p>
+                <div class="rating-options">
+                    <label><input disabled type="radio" name="confidence" value="1" required> <span><strong>1</strong> Very unconfident</span></label>
+                    <label><input disabled type="radio" name="confidence" value="2" required> <span><strong>2</strong> Unconfident</span></label>
+                    <label><input disabled type="radio" name="confidence" value="3" required> <span><strong>3</strong> Neither confident nor unconfident</span></label>
+                    <label><input disabled type="radio" name="confidence" value="4" required> <span><strong>4</strong> Confident</span></label>
+                    <label><input disabled type="radio" name="confidence" value="5" required> <span><strong>5</strong> Very confident</span></label>
+                </div>
+            </fieldset>
+            <label class="answer-field" for="task-comments">
+                <span><strong>Comments (optional)</strong></span>
+                <textarea disabled id="task-comments" name="comments" maxlength="5000"></textarea>
+            </label>
+            <button id="finish-task" type="submit">Continue</button>
+        </section>
+      </form>
+    </section>
+  </main>
+  <!-- Bundled library licenses:
+Copyright 2010-2023 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+MIT License Copyright (c) 2023 ivelascog
+
+Permission is hereby granted, free of
+charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice
+(including the next paragraph) shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+  -->
+  <script src="../node_modules/d3/dist/d3.min.js"></script>
+  <script src="../dist/TimeWidget.js"></script>
+  <script>
+    (() => {
+      const start = document.getElementById('start-task');
+      const workspace = document.getElementById('task-workspace');
+      const target = document.getElementById('time-widget');
+      const form = document.getElementById('task-response-form');
+      const answer = document.getElementById('task-answer-0');
+      const submit = document.getElementById('submit-answer');
+      const feedback = document.getElementById('task-feedback');
+      const guide = document.querySelector('[data-reference-guide]');
+      const status = document.getElementById('description');
+      async function render() {
+        const visibleStart = new Date(Date.UTC(2023, 0, 1));
+        const visibleEnd = new Date(Date.UTC(2026, 0, 1));
+        const availableData = (await d3.csv('./Weather.csv', d3.autoType))
+          .filter(row => row.DATE instanceof Date && Number.isFinite(row.TG) &&
+            row.DATE >= visibleStart && row.DATE < visibleEnd);
+        if (availableData.length === 0) {
+          throw new Error('No weather data is available for the selected date range.');
+        }
+        const lastVisibleDate = d3.max(availableData, row => row.DATE);
+        const expectedMonths = d3.utcMonth.count(visibleStart, lastVisibleDate) + 1;
+        // Only draw stations with a complete monthly series, as in the study.
+        const completeStations = new Set(
+          d3.groups(availableData, row => row.STAID)
+            .filter(([, rows]) => new Set(rows.map(row =>
+              d3.utcMonth.count(visibleStart, row.DATE))).size === expectedMonths)
+            .map(([stationId]) => stationId)
+        );
+        const data = availableData.filter(row => completeStations.has(row.STAID));
+        if (data.length === 0) {
+          throw new Error('No weather stations have complete data for the selected date range.');
+        }
+        const tickEnd = d3.utcMonth.offset(d3.utcMonth.floor(lastVisibleDate), 1);
+        const months = d3.utcMonth.range(visibleStart, tickEnd);
+        const options = {
+          target, x: 'DATE', y: 'TG', id: 'STAID',
+          xScale: d3.scaleUtc(), xDomain: [visibleStart, lastVisibleDate],
+          xTicks: months.map(month => [month, d3.utcFormat('%b %y')(month)]),
+          xLabel: 'Date', yLabel: 'Mean temperature (°C)', fmtX: d3.utcFormat('%Y-%m-%d'),
+          snapX: { months: 1 }, snapY: 5,
+          width: 660, height: 470,
+          margin: { left: 50, top: 50, bottom: 90, right: 20 },
+          showGrid: true, showGroupMedian: false, hasDetails: false, autoUpdate: true, noSelectedAlpha: 0.4
+        };
+        const measurement = TimeWidget(data, options);
+        const height = Math.max(470, Math.ceil(measurement.querySelector('#control')?.getBoundingClientRect().height || 470));
+        target.replaceChildren();
+        TimeWidget(data, { ...options, height });
+      }
+      guide.addEventListener('toggle', () => {
+        document.body.classList.toggle('reference-guide-open', guide.open);
+      });
+      start.addEventListener('click', async () => {
+        start.hidden = true;
+        start.disabled = true;
+        status.textContent = 'Loading weather data…';
+        workspace.hidden = false;
+        guide.open = false;
+        try {
+          await render();
+          status.textContent = '';
+        } catch (error) {
+          status.textContent = error.message;
+          workspace.hidden = true;
+          start.hidden = false;
+          console.error(error);
+        } finally {
+          start.disabled = false;
+        }
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!feedback.hidden) {
+          // Restart locally for another take; never submit or navigate to the study.
+          form.reset();
+          answer.readOnly = false;
+          target.inert = false;
+          target.removeAttribute('aria-disabled');
+          feedback.hidden = true;
+          feedback.querySelectorAll('input, textarea').forEach(input => { input.disabled = true; });
+          submit.hidden = false;
+          workspace.hidden = true;
+          target.replaceChildren();
+          start.hidden = false;
+          guide.open = false;
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          start.focus({ preventScroll: true });
+          return;
+        }
+        answer.readOnly = true;
+        target.inert = true;
+        target.setAttribute('aria-disabled', 'true');
+        submit.hidden = true;
+        feedback.hidden = false;
+        feedback.querySelectorAll('input, textarea').forEach(input => { input.disabled = false; });
+        feedback.querySelector('input').focus();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -180,8 +180,8 @@ test("date inputs edit a temporal TimeBox and arrow keys use day steps", async (
 }) => {
   await mount(page, {}, { dates: true });
   await draw(page, [
-    [+new Date(2023, 0, 3), 60],
-    [+new Date(2023, 0, 9), 40],
+    [+new Date(Date.UTC(2023, 0, 3)), 60],
+    [+new Date(Date.UTC(2023, 0, 9)), 40],
   ]);
   await expect(coordinates(page).nth(0)).toHaveAttribute("type", "Date");
   await coordinates(page).nth(0).fill("2023-01-04");

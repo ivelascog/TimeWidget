@@ -115,13 +115,13 @@ test("date snapping rounds drawn coordinates to whole days", async ({
 }) => {
   await mount(page, { snapX: { days: 1 }, snapY: 10 }, { dates: true });
   await draw(page, [
-    [+new Date(2023, 0, 3, 4), 63],
-    [+new Date(2023, 0, 8, 20), 37],
+    [+new Date(Date.UTC(2023, 0, 3, 4)), 63],
+    [+new Date(Date.UTC(2023, 0, 8, 20)), 37],
   ]);
   const [d] = await domains(page);
   expect(d.map((p) => p[0])).toEqual([
-    new Date(2023, 0, 3),
-    new Date(2023, 0, 9),
+    new Date(Date.UTC(2023, 0, 3)),
+    new Date(Date.UTC(2023, 0, 9)),
   ]);
   expect(d.map((p) => p[1])).toEqual([60, 40]);
 });
@@ -131,8 +131,8 @@ test("invalid date input leaves the committed brush unchanged", async ({
 }) => {
   await mount(page, {}, { dates: true });
   await draw(page, [
-    [+new Date(2023, 0, 3), 60],
-    [+new Date(2023, 0, 9), 40],
+    [+new Date(Date.UTC(2023, 0, 3)), 60],
+    [+new Date(Date.UTC(2023, 0, 9)), 40],
   ]);
   const before = await domains(page);
   await coordinates(page).nth(0).fill("");

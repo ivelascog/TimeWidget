@@ -1,5 +1,4 @@
 ﻿import * as d3 from "d3";
-import { intervalToDuration } from "date-fns";
 import createPerformanceBenchmark from "./PerformanceBenchmark.js";
 import {
   finishPerformanceMeasurement,
@@ -24,6 +23,8 @@ import { expandDomainToSnap, stepAtLeastSnap } from "./Snap.js";
 // Serial number for DOM ids that must be unique across the whole document
 // rather than merely within one widget (see clipId below).
 let instanceCounter = 0;
+
+const formatUtcDate = d3.utcFormat("%Y-%m-%d");
 
 function TimeWidget(
   data,
@@ -460,17 +461,17 @@ function TimeWidget(
     if (xDataType === "object" && x(fData[0]) instanceof Date) {
       // X is Date
       hasScaleTime = true;
-      if (!overviewX) overviewX = d3.scaleTime();
+      if (!overviewX) overviewX = d3.scaleUtc();
       overviewX.domain(ts.xDomain);
       if (!fmtX) {
-        // It is a function of type d3.timeFormat. I don't like the way to check that it is a function of that type, but I don't know a better one.
-        fmtX = d3.timeFormat("%Y-%m-%d");
+        // Date labels default to the same UTC calendar as the controls.
+        fmtX = d3.utcFormat("%Y-%m-%d");
       } else if (fmtX.name === "M") {
         console.log(
           "👁️t has been detected that the parameter fmtX formats numerical data, while the data selected for " +
-            'the X-axis is a date. The function d3.timeFormat("%Y-%m-%d") will be used as fmtX; '
+            'the X-axis is a date. The function d3.utcFormat("%Y-%m-%d") will be used as fmtX; '
         );
-        fmtX = d3.timeFormat("%Y-%m-%d");
+        fmtX = d3.utcFormat("%Y-%m-%d");
       }
     } else {
       // We if x is something else overviewX won't be assigned
@@ -827,8 +828,8 @@ function TimeWidget(
       if (brushSpinBoxes) {
         let [[sx0, sy0], [sx1, sy1]] = brushSpinBoxes;
 
-        sx0.node().value = fmtX(x0);
-        sx1.node().value = fmtX(x1);
+        sx0.node().value = hasScaleTime ? formatUtcDate(x0) : fmtX(x0);
+        sx1.node().value = hasScaleTime ? formatUtcDate(x1) : fmtX(x1);
         sy0.node().value = fmtY(y1).replace("\u2212", "-"); // Change D3 minus sign to parseable minus
         sy1.node().value = fmtY(y0).replace("\u2212", "-");
       } else {
@@ -866,8 +867,8 @@ function TimeWidget(
       .append("div")
       .append("input")
       .attr("type", hasScaleTime ? "Date" : "number")
-      .attr("min", hasScaleTime ? fmtX(domainX[0]) : domainX[0])
-      .attr("max", hasScaleTime ? fmtX(domainX[1]) : domainX[1])
+      .attr("min", hasScaleTime ? formatUtcDate(domainX[0]) : domainX[0])
+      .attr("max", hasScaleTime ? formatUtcDate(domainX[1]) : domainX[1])
       .attr("step", ts.stepX)
       .style("width", "100%")
       .on("change", onSpinboxChange);
@@ -876,8 +877,8 @@ function TimeWidget(
       .append("div")
       .append("input")
       .attr("type", hasScaleTime ? "Date" : "number")
-      .attr("min", hasScaleTime ? fmtX(domainX[0]) : domainX[0])
-      .attr("max", hasScaleTime ? fmtX(domainX[1]) : domainX[1])
+      .attr("min", hasScaleTime ? formatUtcDate(domainX[0]) : domainX[0])
+      .attr("max", hasScaleTime ? formatUtcDate(domainX[1]) : domainX[1])
       .attr("step", ts.stepX)
       .style("width", "100%")
       .on("change", onSpinboxChange);
@@ -1046,11 +1047,11 @@ function TimeWidget(
         if (sourceEvent.target === sx0.node()) {
           x1 = add(x0, ts.stepX);
           x1 = Math.min(x1, domainX[1]);
-          sx1.node().value = fmtX(x1);
+          sx1.node().value = hasScaleTime ? formatUtcDate(x1) : fmtX(x1);
         } else {
           x0 = sub(x1, ts.stepX);
           x0 = Math.max(x0, domainX[0]);
-          sx0.node().value = fmtX(x0);
+          sx0.node().value = hasScaleTime ? formatUtcDate(x0) : fmtX(x0);
         }
       }
 
@@ -1102,7 +1103,7 @@ function TimeWidget(
       x1 = add(x1, ts.stepX);
       if (x1 > maxX) {
         x1 = sub(x1, ts.stepX);
-        let dist = intervalToDuration({ start: x1, end: maxX });
+        let dist = +maxX - +x1;
         x1 = maxX;
         x0 = add(x0, dist);
       } else {
@@ -1140,7 +1141,7 @@ function TimeWidget(
       x0 = sub(x0, ts.stepX);
       if (x0 < minX) {
         x0 = add(x0, ts.stepX);
-        let dist = intervalToDuration({ start: minX, end: x0 });
+        let dist = +x0 - +minX;
         x0 = minX;
         x1 = sub(x1, dist);
       } else {

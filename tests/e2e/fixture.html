@@ -29,7 +29,7 @@
         for (let s = 0; s < series; s++) {
           for (let i = 0; i < points; i++) {
             out.push({
-              t: dates ? new Date(2023, 0, 1 + i) : i,
+              t: dates ? new Date(Date.UTC(2023, 0, 1 + i)) : i,
               v: 100 + 40 * Math.sin(i / 5 + s / 4),
               id: "s" + s,
             });
