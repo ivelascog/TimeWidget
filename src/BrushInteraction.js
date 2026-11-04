@@ -254,7 +254,11 @@ function brushInteraction({
   }
 
   function getSelectionDomain(selection) {
-    return selection.map(([x, y]) => [scaleX.invert(x), scaleY.invert(y)]);
+    // A scale/invert round trip can lose 1 ms at midnight. Restore the
+    // exact snap coordinates before storing, displaying or querying them.
+    return snapSelectionDomain(
+      selection.map(([x, y]) => [scaleX.invert(x), scaleY.invert(y)])
+    );
   }
 
   function getSelectionPixels(selectionDomain) {
@@ -273,7 +277,7 @@ function brushInteraction({
   }
 
   function snapSelectionPixels(selection) {
-    return getSelectionPixels(snapSelectionDomain(getSelectionDomain(selection)));
+    return getSelectionPixels(getSelectionDomain(selection));
   }
 
   function scheduleInteractionFrame() {
@@ -710,10 +714,7 @@ function brushInteraction({
 
     selection = snapSelectionPixels(selection);
 
-    let selectionInverted = selection.map(([x, y]) => [
-      scaleX.invert(+x),
-      scaleY.invert(+y),
-    ]);
+    let selectionInverted = getSelectionDomain(selection);
 
     brushWithTooltip = brush;
     brushTooltip.__update({
