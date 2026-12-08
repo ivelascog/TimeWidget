@@ -356,6 +356,11 @@ npx http-server . -p 8099 -c-1 -a 127.0.0.1
 `example/stocks.html` is the most complete demo (real data, brushes, group
 medians, reference curves). `npm run dev` is a rollup watch build, not a server.
 
+The [Weather by Station Group example](./example/ExampleWeatherWithStationGroups.html)
+plots temperature by station with a reference line showing the mean across all
+stations reporting each month. Use the Data Categories controls to show or hide
+coastal and interior stations.
+
 Working with an AI coding agent? [`CLAUDE.md`](./CLAUDE.md) documents the
 architecture, conventions, and the non-obvious traps in this codebase.
 

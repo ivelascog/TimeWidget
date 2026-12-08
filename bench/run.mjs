@@ -48,7 +48,7 @@ const list = (s, f = Number) => s.split(",").map((x) => f(x.trim()));
 const config = opt.quick
   ? {
       adapters: ["timewidget"],
-      lines: [1000, 2500, 5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000],
+      lines: [1000, 2500, 5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000, 50000],
       mainPoints: 20,
       sweepLines: 5000,
       sweepPoints: [],

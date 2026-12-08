@@ -551,6 +551,7 @@ function TimeWidget(
       .on("keydown", (e) => {
         e.preventDefault();
         switch (e.key) {
+            case "R":
           case "r":
           case "Backspace":
           case "Delete":
@@ -571,6 +572,7 @@ function TimeWidget(
           case "ArrowDown":
             onArrowDown(e);
             break;
+            case "I":
           case "i":
             brushes.invertQuerySelectedGroup();
             break;

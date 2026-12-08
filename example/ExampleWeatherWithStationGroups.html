@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TimeWidget Weather by Station Group</title>
+    <style>
+      #TimeWidget {
+        align-items: flex-start;
+      }
+
+      #DetailsWidget #detail {
+        overflow-x: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Weather by Station Group</h1>
+    <p>
+      The reference line shows the mean temperature across stations reporting
+      each month.
+    </p>
+    <p id="load-error" role="alert" hidden>
+      Could not load the weather example.
+    </p>
+    <div id="TimeWidget"></div>
+    <div id="DetailsWidget"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="../dist/TimeWidget.js"></script>
+    <script type="module">
+      async function showWeather() {
+        const data = await d3.csv(
+          "./WeatherWithStationGroups.csv",
+          d3.autoType
+        );
+        const monthlyMean = d3.rollups(
+          data,
+          (measurements) => d3.mean(measurements, (row) => row.TG),
+          (row) => row.DATE
+        );
+        const width = 800;
+        const widget = TimeWidget(data, {
+          target: document.querySelector("#TimeWidget"),
+          width,
+          height: 450,
+          detailsWidth: width,
+          detailsHeight: 200,
+          detailsContainerHeight: 200,
+          x: "DATE",
+          y: "TG",
+          id: "STAID",
+          color: "StationGroup",
+          referenceCurves: [{ data: monthlyMean, color: "black" }],
+          colorScale: d3
+            .scaleOrdinal(d3.schemeTableau10)
+            .domain(["Coastal Stations", "Interior Stations"]),
+          defaultAlpha: 0.1,
+          noSelectedAlpha: 0.2,
+          showGroupMedian: false,
+          xLabel: "Date",
+          yLabel: "Temperature (°C)",
+          hasDetails: true,
+          showDetails: false,
+        });
+
+        document.querySelector("#DetailsWidget").appendChild(widget.details);
+      }
+
+      showWeather().catch((error) => {
+        document.querySelector("#load-error").hidden = false;
+        console.error(error);
+      });
+    </script>
+  </body>
+</html>

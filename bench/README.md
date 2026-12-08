@@ -115,7 +115,7 @@ Before measuring, it checks the environment and aborts if:
 ## Options
 
 ```
---quick                      TimeWidget only, 1k and 2.5k–25k in 2.5k steps, 2 reps
+--quick                      TimeWidget only, 1k, 2.5k–25k in 2.5k steps, and 50k, 2 reps
 --adapters a,b               timewidget, canvas, svg, vegalite
 --lines 1000,5000            series counts
 --groups 1,3                 brush-group counts
